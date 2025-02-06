@@ -1,0 +1,49 @@
+﻿@model IEnumerable<GasStation.Models.Product>
+
+<div class="account-container">
+    <div class="account-box">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(model => model.GasType)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Price)
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.GasType)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Price)
+                        </td>
+                        <td>
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <span style="display: inline-block;">
+                                    @Html.ActionLink("Edit", "EditProduct", new { id = item.ProductId }, new { @class = "btn btn-primary"})
+                                    <form asp-action="DeleteProduct" asp-route-id="@item.ProductId" method="post">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if(User.IsInRole("SuperAdmin"))
+        {
+        <p>
+            <a asp-action="AddProduct" class="btn btn-primary">Add Product</a>
+        </p>
+        }
+    </div>
+</div>
+

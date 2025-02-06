@@ -1,0 +1,73 @@
+﻿@model GasStation.Models.Station
+<style>
+    .centered-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .details-container {
+        width: 50%;
+        background-color: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .row {
+        margin-bottom: 15px;
+    }
+
+    .action-links {
+        margin-top: 20px;
+        text-align: center;
+    }
+</style>
+
+<div class="centered-container">
+    <div class="details-container">
+        <h4>Register Station</h4>
+        <form asp-action="RegisterStation" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="StationName" class="control-label"></label>
+                <input asp-for="StationName" class="form-control" />
+                <span asp-validation-for="StationName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Address" class="control-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Location" class="control-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="DieselAmount" class="control-label"></label>
+                <input asp-for="DieselAmount" class="form-control" />
+                <span asp-validation-for="DieselAmount" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PetrolAmount" class="control-label"></label>
+                <input asp-for="PetrolAmount" class="form-control" />
+                <span asp-validation-for="PetrolAmount" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Register" class="btn btn-primary mt-4" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

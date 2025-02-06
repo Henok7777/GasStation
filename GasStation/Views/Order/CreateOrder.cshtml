@@ -1,0 +1,22 @@
+﻿@model GasStation.Models.Order
+
+<h2>Create Order</h2>
+<div class="account-container">
+    <div class="account-box">
+        <form asp-action="CreateOrder" method="post">
+            <input type="hidden" name="stationId" value="@ViewBag.StationId" />
+
+            <div class="form-group">
+                <label for="gasType" class="col-3">Gas Type</label>
+                <select name="gasType" class="form-control" required>
+                    @foreach (var gasType in ViewBag.GasTypes)
+                    {
+                        <option value="@gasType">@gasType</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-4">Place Order</button>
+        </form>
+    </div>
+</div>

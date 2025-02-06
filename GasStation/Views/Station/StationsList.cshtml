@@ -1,0 +1,57 @@
+﻿@model IEnumerable<GasStation.Models.Station>
+<style>
+
+</style>
+
+<div class="container shadow-lg">
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.StationName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Address)
+            </th>
+            @* <th> *@
+            @*     @Html.DisplayNameFor(model => model.Location) *@
+            @* </th> *@
+            <th>
+                @Html.DisplayNameFor(model => model.DieselAmount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PetrolAmount)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model) {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.StationName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Address)
+                </td>
+                @* <td> *@
+                @*     @Html.DisplayFor(modelItem => item.Location) *@
+                @* </td> *@
+                <td>
+                    @Html.DisplayFor(modelItem => item.DieselAmount)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.PetrolAmount)
+                </td>
+                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Managers"))
+                { 
+                     <td> 
+                         @Html.ActionLink("Details", "StationDetails", "Station", new { item.StationId }) | |
+                        @Html.ActionLink("Queue Amount", "QueueDensity", "Order", new { stationId = item.StationId })
+                     </td> 
+                }
+            </tr> 
+}
+    </tbody>
+</table>
+</div>

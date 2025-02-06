@@ -1,0 +1,34 @@
+﻿@model IEnumerable<dynamic>
+
+<div class="account-container">
+    <div class="account-box">
+            <h2>Orders</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Station Name</th>
+                    <th>Product</th>
+                    <th>Order Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    <tr>
+
+                        <td>@order.OrderID</td>
+                        <td>@order.CustomerName</td>
+                        <td>@order.StationName</td>
+                        <td>@order.GasType</td>
+                        <td>@order.OrderTimeStamp.ToString("g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p>
+            <a asp-action="CreateOrder" asp-route-stationId="stationId" class="btn btn-primary mt-4">Create Order</a>
+        </p>
+    </div>
+</div>
