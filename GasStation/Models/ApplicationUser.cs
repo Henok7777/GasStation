@@ -13,6 +13,7 @@ namespace GasStation.Models
         public bool ForcePasswordChange { get; set; } = true; // Default to true
 
         public int? RegisteredById { get; set; } // FK to the user who registered this account
+        public int? StationId { get; set; } // The users station if they are employee
         public virtual ApplicationUser RegisteredBy { get; set; } // Navigation property
 
     }

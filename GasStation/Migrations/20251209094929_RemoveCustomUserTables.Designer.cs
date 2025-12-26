@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GasStation.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250202130519_Init")]
-    partial class Init
+    [Migration("20251209094929_RemoveCustomUserTables")]
+    partial class RemoveCustomUserTables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -128,6 +128,9 @@ namespace GasStation.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("StationId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
@@ -150,8 +153,6 @@ namespace GasStation.Migrations
                     b.ToTable("Users", (string)null);
 
                     b.HasDiscriminator().HasValue("ApplicationUser");
-
-                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("GasStation.Models.Order", b =>
@@ -194,12 +195,14 @@ namespace GasStation.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductId"));
 
-                    b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("GasType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("LastUpdatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
@@ -348,96 +351,12 @@ namespace GasStation.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("GasStation.Models.Manager", b =>
-                {
-                    b.HasBaseType("GasStation.Models.ApplicationUser");
-
-                    b.Property<int>("AssignedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("AssignedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("ManagerId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StationId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("StationId1")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasIndex("AssignedBy");
-
-                    b.HasIndex("StationId");
-
-                    b.HasIndex("StationId1");
-
-                    b.HasIndex("UserId");
-
-                    b.HasDiscriminator().HasValue("Manager");
-                });
-
-            modelBuilder.Entity("GasStation.Models.Pumper", b =>
-                {
-                    b.HasBaseType("GasStation.Models.ApplicationUser");
-
-                    b.Property<int>("AssignedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("AssignedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("PumperId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StationId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("StationId1")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasIndex("AssignedBy");
-
-                    b.HasIndex("StationId");
-
-                    b.HasIndex("StationId1");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Users", t =>
-                        {
-                            t.Property("AssignedBy")
-                                .HasColumnName("Pumper_AssignedBy");
-
-                            t.Property("AssignedDate")
-                                .HasColumnName("Pumper_AssignedDate");
-
-                            t.Property("StationId")
-                                .HasColumnName("Pumper_StationId");
-
-                            t.Property("StationId1")
-                                .HasColumnName("Pumper_StationId1");
-
-                            t.Property("UserId")
-                                .HasColumnName("Pumper_UserId");
-                        });
-
-                    b.HasDiscriminator().HasValue("Pumper");
-                });
-
             modelBuilder.Entity("GasStation.Models.ApplicationUser", b =>
                 {
                     b.HasOne("GasStation.Models.ApplicationUser", "RegisteredBy")
                         .WithMany()
                         .HasForeignKey("RegisteredById")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("RegisteredBy");
                 });
@@ -447,19 +366,19 @@ namespace GasStation.Migrations
                     b.HasOne("GasStation.Models.ApplicationUser", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("GasStation.Models.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductID")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("GasStation.Models.Station", "Station")
                         .WithMany()
                         .HasForeignKey("StationID")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Customer");
@@ -518,75 +437,6 @@ namespace GasStation.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("GasStation.Models.Manager", b =>
-                {
-                    b.HasOne("GasStation.Models.ApplicationUser", "AssignedByUser")
-                        .WithMany()
-                        .HasForeignKey("AssignedBy")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GasStation.Models.Station", "Station")
-                        .WithMany()
-                        .HasForeignKey("StationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GasStation.Models.Station", null)
-                        .WithMany("Managers")
-                        .HasForeignKey("StationId1");
-
-                    b.HasOne("GasStation.Models.ApplicationUser", "Managers")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("AssignedByUser");
-
-                    b.Navigation("Managers");
-
-                    b.Navigation("Station");
-                });
-
-            modelBuilder.Entity("GasStation.Models.Pumper", b =>
-                {
-                    b.HasOne("GasStation.Models.ApplicationUser", "AssignedByUser")
-                        .WithMany()
-                        .HasForeignKey("AssignedBy")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GasStation.Models.Station", "Station")
-                        .WithMany()
-                        .HasForeignKey("StationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GasStation.Models.Station", null)
-                        .WithMany("Pumpers")
-                        .HasForeignKey("StationId1");
-
-                    b.HasOne("GasStation.Models.ApplicationUser", "Pumpers")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("AssignedByUser");
-
-                    b.Navigation("Pumpers");
-
-                    b.Navigation("Station");
-                });
-
-            modelBuilder.Entity("GasStation.Models.Station", b =>
-                {
-                    b.Navigation("Managers");
-
-                    b.Navigation("Pumpers");
                 });
 #pragma warning restore 612, 618
         }

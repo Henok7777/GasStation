@@ -6,11 +6,39 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace GasStation.Migrations
 {
     /// <inheritdoc />
-    public partial class Init : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Customers",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FullName = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: false),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()"),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Customers", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Products",
                 columns: table => new
@@ -19,7 +47,7 @@ namespace GasStation.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     GasType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    LastUpdatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()")
                 },
                 constraints: table =>
                 {
@@ -61,6 +89,42 @@ namespace GasStation.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FullName = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: false),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()"),
+                    ForcePasswordChange = table.Column<bool>(type: "bit", nullable: false),
+                    RegisteredById = table.Column<int>(type: "int", nullable: true),
+                    Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
+                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Users_Users_RegisteredById",
+                        column: x => x.RegisteredById,
+                        principalTable: "Users",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "RoleClaims",
                 columns: table => new
                 {
@@ -82,7 +146,7 @@ namespace GasStation.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Users",
+                name: "Managers",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -91,23 +155,12 @@ namespace GasStation.Migrations
                     CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()"),
                     ForcePasswordChange = table.Column<bool>(type: "bit", nullable: false),
                     RegisteredById = table.Column<int>(type: "int", nullable: true),
-                    Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
-                    //ManagerId = table.Column<int>(type: "int", nullable: true),
-                    //StationId = table.Column<int>(type: "int", nullable: true),
-                    //UserId = table.Column<int>(type: "int", nullable: true),
-                    AssignedBy = table.Column<int>(type: "int", nullable: true),
-                    AssignedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    //StationId1 = table.Column<int>(type: "int", nullable: true),
-                    //PumperId = table.Column<int>(type: "int", nullable: true),
-                    //Pumper_StationId = table.Column<int>(type: "int", nullable: true),
-                    //Pumper_UserId = table.Column<int>(type: "int", nullable: true),
-                    //Pumper_AssignedBy = table.Column<int>(type: "int", nullable: true),
-                    //Pumper_AssignedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    //Pumper_StationId1 = table.Column<int>(type: "int", nullable: true),
-                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    StationId = table.Column<int>(type: "int", nullable: false),
+                    StationId1 = table.Column<int>(type: "int", nullable: true),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -121,59 +174,23 @@ namespace GasStation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Users", x => x.Id);
-                    //table.ForeignKey(
-                    //    name: "FK_Users_Stations_Pumper_StationId",
-                    //    column: x => x.Pumper_StationId,
-                    //    principalTable: "Stations",
-                    //    principalColumn: "StationId",
-                    //    onDelete: ReferentialAction.Restrict);
-                    //table.ForeignKey(
-                    //    name: "FK_Users_Stations_Pumper_StationId1",
-                    //    column: x => x.Pumper_StationId1,
-                    //    principalTable: "Stations",
-                    //    principalColumn: "StationId");
-                    //table.ForeignKey(
-                    //    name: "FK_Users_Stations_StationId",
-                    //    column: x => x.StationId,
-                    //    principalTable: "Stations",
-                    //    principalColumn: "StationId",
-                    //    onDelete: ReferentialAction.Restrict);
-                    //table.ForeignKey(
-                    //    name: "FK_Users_Stations_StationId1",
-                    //    column: x => x.StationId1,
-                    //    principalTable: "Stations",
-                    //    principalColumn: "StationId");
+                    table.PrimaryKey("PK_Managers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Users_Users_AssignedBy",
-                        column: x => x.AssignedBy,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    //table.ForeignKey(
-                    //    name: "FK_Users_Users_Pumper_AssignedBy",
-                    //    column: x => x.Pumper_AssignedBy,
-                    //    principalTable: "Users",
-                    //    principalColumn: "Id",
-                    //    onDelete: ReferentialAction.Restrict);
-                    //table.ForeignKey(
-                    //    name: "FK_Users_Users_Pumper_UserId",
-                    //    column: x => x.Pumper_UserId,
-                    //    principalTable: "Users",
-                    //    principalColumn: "Id",
-                    //    onDelete: ReferentialAction.Restrict);
+                        name: "FK_Managers_Stations_StationId",
+                        column: x => x.StationId,
+                        principalTable: "Stations",
+                        principalColumn: "StationId",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Users_Users_RegisteredById",
+                        name: "FK_Managers_Stations_StationId1",
+                        column: x => x.StationId1,
+                        principalTable: "Stations",
+                        principalColumn: "StationId");
+                    table.ForeignKey(
+                        name: "FK_Managers_Users_RegisteredById",
                         column: x => x.RegisteredById,
                         principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
-                    //table.ForeignKey(
-                    //    name: "FK_Users_Users_UserId",
-                    //    column: x => x.UserId,
-                    //    principalTable: "Users",
-                    //    principalColumn: "Id",
-                    //    onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -195,19 +212,61 @@ namespace GasStation.Migrations
                         column: x => x.ProductID,
                         principalTable: "Products",
                         principalColumn: "ProductId",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Orders_Stations_StationID",
                         column: x => x.StationID,
                         principalTable: "Stations",
                         principalColumn: "StationId",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Orders_Users_CustomerId",
                         column: x => x.CustomerId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Pumpers",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FullName = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: false),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()"),
+                    ForcePasswordChange = table.Column<bool>(type: "bit", nullable: false),
+                    RegisteredById = table.Column<int>(type: "int", nullable: true),
+                    StationId = table.Column<int>(type: "int", nullable: false),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Pumpers", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Pumpers_Stations_StationId",
+                        column: x => x.StationId,
+                        principalTable: "Stations",
+                        principalColumn: "StationId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Pumpers_Users_RegisteredById",
+                        column: x => x.RegisteredById,
+                        principalTable: "Users",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -296,6 +355,21 @@ namespace GasStation.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_Managers_RegisteredById",
+                table: "Managers",
+                column: "RegisteredById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Managers_StationId",
+                table: "Managers",
+                column: "StationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Managers_StationId1",
+                table: "Managers",
+                column: "StationId1");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Orders_CustomerId",
                 table: "Orders",
                 column: "CustomerId",
@@ -310,6 +384,16 @@ namespace GasStation.Migrations
                 name: "IX_Orders_StationID",
                 table: "Orders",
                 column: "StationID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Pumpers_RegisteredById",
+                table: "Pumpers",
+                column: "RegisteredById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Pumpers_StationId",
+                table: "Pumpers",
+                column: "StationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RoleClaims_RoleId",
@@ -344,49 +428,9 @@ namespace GasStation.Migrations
                 column: "NormalizedEmail");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_AssignedBy",
-                table: "Users",
-                column: "AssignedBy");
-
-            //migrationBuilder.CreateIndex(
-            //    name: "IX_Users_Pumper_AssignedBy",
-            //    table: "Users",
-            //    column: "Pumper_AssignedBy");
-
-            //migrationBuilder.CreateIndex(
-            //    name: "IX_Users_Pumper_StationId",
-            //    table: "Users",
-            //    column: "Pumper_StationId");
-
-            //migrationBuilder.CreateIndex(
-            //    name: "IX_Users_Pumper_StationId1",
-            //    table: "Users",
-            //    column: "Pumper_StationId1");
-
-            //migrationBuilder.CreateIndex(
-            //    name: "IX_Users_Pumper_UserId",
-            //    table: "Users",
-            //    column: "Pumper_UserId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Users_RegisteredById",
                 table: "Users",
                 column: "RegisteredById");
-
-            //migrationBuilder.CreateIndex(
-            //    name: "IX_Users_StationId",
-            //    table: "Users",
-            //    column: "StationId");
-
-            //migrationBuilder.CreateIndex(
-            //    name: "IX_Users_StationId1",
-            //    table: "Users",
-            //    column: "StationId1");
-
-            //migrationBuilder.CreateIndex(
-            //    name: "IX_Users_UserId",
-            //    table: "Users",
-            //    column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
@@ -400,7 +444,16 @@ namespace GasStation.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "Customers");
+
+            migrationBuilder.DropTable(
+                name: "Managers");
+
+            migrationBuilder.DropTable(
                 name: "Orders");
+
+            migrationBuilder.DropTable(
+                name: "Pumpers");
 
             migrationBuilder.DropTable(
                 name: "RoleClaims");
@@ -421,13 +474,13 @@ namespace GasStation.Migrations
                 name: "Products");
 
             migrationBuilder.DropTable(
+                name: "Stations");
+
+            migrationBuilder.DropTable(
                 name: "Roles");
 
             migrationBuilder.DropTable(
                 name: "Users");
-
-            migrationBuilder.DropTable(
-                name: "Stations");
         }
     }
 }

@@ -32,7 +32,6 @@ namespace GasStation.Controllers
         {
             if (ModelState.IsValid)
             {
-                product.CreatedTime = DateTime.Now;
                 _context.Products.Add(product);
                 await _context.SaveChangesAsync();
                 return RedirectToAction("ProductList");

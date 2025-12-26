@@ -57,6 +57,16 @@ namespace GasStation.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateOrder(int stationId, string gasType)
         {
+            // Validate that the station exists
+            var stationExists = _context.Stations.Any(s => s.StationId == stationId);
+            if (!stationExists)
+            {
+                ModelState.AddModelError("StationID", "Invalid station selected.");
+                ViewBag.GasTypes = _context.Products.Select(p => p.GasType).Distinct().ToList();
+                ViewBag.StationId = stationId;
+                return View();
+            }
+
             if (ModelState.IsValid)
             {
                 // Find the product based on the selected gas type

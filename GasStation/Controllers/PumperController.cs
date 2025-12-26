@@ -22,9 +22,9 @@ namespace YourNamespace.Controllers
             var pumperId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
 
             // Retrieve the station the pumper is assigned to
-            var assignment = await _context.Pumpers
-                .Include(p => p.Station)
-                .FirstOrDefaultAsync(p => p.UserId == pumperId);
+            var assignment = await _context.Users
+                .Include(p => p.StationId)
+                .FirstOrDefaultAsync(p => p.Id == pumperId);
 
             if (assignment == null)
             {

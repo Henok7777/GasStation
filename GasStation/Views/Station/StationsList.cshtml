@@ -43,7 +43,7 @@
                 <td>
                     @Html.DisplayFor(modelItem => item.PetrolAmount)
                 </td>
-                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Managers"))
+                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Customer"))
                 { 
                      <td> 
                          @Html.ActionLink("Details", "StationDetails", "Station", new { item.StationId }) | |

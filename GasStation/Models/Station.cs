@@ -10,8 +10,8 @@
         public decimal PetrolAmount { get; set; }
         public DateTime CreatedTime { get; set; } 
 
-        public virtual ICollection<Manager> Managers { get; set; }
-        public virtual ICollection<Pumper> Pumpers { get; set; }
+        //public virtual ICollection<Manager> Managers { get; set; }
+        //public virtual ICollection<Pumper> Pumpers { get; set; }
     }
 
 }

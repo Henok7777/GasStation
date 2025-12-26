@@ -16,7 +16,10 @@ namespace GasStation.Controllers
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly ApplicationDbContext _context;
 
-        public SuperAdminController(UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager, ApplicationDbContext context)
+        public SuperAdminController(
+            UserManager<ApplicationUser> userManager,
+            RoleManager<ApplicationRole> roleManager,
+            ApplicationDbContext context)
         {
             _userManager = userManager;
             _roleManager = roleManager;
@@ -31,52 +34,35 @@ namespace GasStation.Controllers
         [HttpPost]
         public async Task<IActionResult> RegisterManager(ManagerAndPumperRegisterViewModel model)
         {
-            //if (ModelState.IsValid)
-            //{
-                // Check if the provided StationId exists
-                var station = await _context.Stations.FindAsync(model.StationId);
-                if (station == null)
-                {
-                    ModelState.AddModelError("StationId", "The selected station does not exist.");
-                    return View(model);
-                }
+            // Check if the provided StationId exists
+            var station = await _context.Stations.FindAsync(model.StationId);
+            if (station == null)
+            {
+                ModelState.AddModelError("StationId", "The selected station does not exist.");
+                return View(model);
+            }
 
-                // Proceed to create the manager
-                var manager = new Manager
-                {
-                    FullName = model.FullName,
-                    PhoneNumber = model.PhoneNumber,
-                    UserName = model.Username,
-                    //StationId = model.StationId,
-                    RegisteredById = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value),
-                    CreatedTime = DateTime.Now,
-                    ForcePasswordChange = true, // Enforce password change
+            // Create the manager as an ApplicationUser
+            var manager = new ApplicationUser
+            {
+                FullName = model.FullName,
+                PhoneNumber = model.PhoneNumber,
+                UserName = model.Username,
+                RegisteredById = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value),
+                CreatedTime = DateTime.Now,
+                ForcePasswordChange = true,
+            };
 
-                };
-
-                var result = await _userManager.CreateAsync(manager, model.Password); // Create the manager BUT like normal user
-                if (result.Succeeded) 
-                {
-                    // Proceed to Assign Manager to Stations Within Different table for  retrieve purpose
-                    var assignment = new Manager
-                    {
-                        StationId = model.StationId,
-                        ManagerId = manager.Id,
-                        AssignedBy = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value),
-                        AssignedDate = DateTime.Now
-                    };
-                    
-                    //Assign Manager to Stations Within Different table for  retrieve purpose
-                    _context.Managers.Add(assignment);
-                    await _context.SaveChangesAsync();
-                    await _userManager.AddToRoleAsync(manager, "Manager"); // Assign the role
-                    return RedirectToAction("StationsList", "Station");
-                }
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError("", error.Description);
-                }
-            //}
+            var result = await _userManager.CreateAsync(manager, model.Password);
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(manager, "Manager");
+                return RedirectToAction("StationsList", "Station");
+            }
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError("", error.Description);
+            }
             return View(model);
         }
     }
