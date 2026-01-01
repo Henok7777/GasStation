@@ -1,57 +1,102 @@
 ﻿@model IEnumerable<GasStation.Models.Station>
-<style>
 
-</style>
+<div class="container-fluid py-5">
+    <div class="page-header mb-5">
+        <div class="container">
+            <h1 class="page-title"><i class="fas fa-gas-pump me-3"></i>Gas Stations</h1>
+            <p class="page-subtitle">Discover all available fuel stations and check fuel availability</p>
+        </div>
+    </div>
 
-<div class="container shadow-lg">
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.StationName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Address)
-            </th>
-            @* <th> *@
-            @*     @Html.DisplayNameFor(model => model.Location) *@
-            @* </th> *@
-            <th>
-                @Html.DisplayNameFor(model => model.DieselAmount)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PetrolAmount)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model) {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.StationName)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Address)
-                </td>
-                @* <td> *@
-                @*     @Html.DisplayFor(modelItem => item.Location) *@
-                @* </td> *@
-                <td>
-                    @Html.DisplayFor(modelItem => item.DieselAmount)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.PetrolAmount)
-                </td>
-                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Customer"))
-                { 
-                     <td> 
-                         @Html.ActionLink("Details", "StationDetails", "Station", new { item.StationId }) | |
-                        @Html.ActionLink("Queue Amount", "QueueDensity", "Order", new { stationId = item.StationId })
-                     </td> 
-                }
-            </tr> 
-}
-    </tbody>
-</table>
+    <div class="container">
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                decimal dieselAmount = item.DieselAmount;
+                decimal petrolAmount = item.PetrolAmount;
+                int dieselPercent = Math.Min(100, (int)(dieselAmount * 100 / 5000));
+                int petrolPercent = Math.Min(100, (int)(petrolAmount * 100 / 5000));
+
+                string dieselClass = dieselPercent < 30 ? "fuel-low" : dieselPercent < 70 ? "fuel-medium" : "fuel-high";
+                string petrolClass = petrolPercent < 30 ? "fuel-low" : petrolPercent < 70 ? "fuel-medium" : "fuel-high";
+
+                <div class="col-lg-6 col-xl-4">
+                    <div class="station-card">
+                        <div class="station-header">
+                            <div class="d-flex align-items-start justify-content-between">
+                                <div>
+                                    <h5 class="station-name mb-0">@item.StationName</h5>
+                                    <p class="station-address mb-0">
+                                        <i class="fas fa-map-marker-alt me-2"></i>@item.Address
+                                    </p>
+                                </div>
+                                <div class="icon-box icon-box-primary">
+                                    <i class="fas fa-gas-pump"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="station-body">
+                            <div class="fuel-status">
+                                <h6 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Fuel Levels</h6>
+                                
+                                <!-- Diesel -->
+                                <div class="fuel-indicator">
+                                    <span class="fuel-label">
+                                        <i class="fas fa-oil-can me-2" style="color: #3b82f6;"></i>Diesel
+                                    </span>
+                                    <div class="fuel-meter-container">
+                                        <div class="fuel-meter-bar diesel-bar @dieselClass" style="width: @dieselPercent%">
+                                            <span class="fuel-percentage">@dieselPercent%</span>
+                                        </div>
+                                    </div>
+                                    <span class="fuel-amount">@dieselAmount L</span>
+                                </div>
+
+                                <!-- Petrol -->
+                                <div class="fuel-indicator">
+                                    <span class="fuel-label">
+                                        <i class="fas fa-fire me-2" style="color: #ef4444;"></i>Petrol
+                                    </span>
+                                    <div class="fuel-meter-container">
+                                        <div class="fuel-meter-bar petrol-bar @petrolClass" style="width: @petrolPercent%">
+                                            <span class="fuel-percentage">@petrolPercent%</span>
+                                        </div>
+                                    </div>
+                                    <span class="fuel-amount">@petrolAmount L</span>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Customer"))
+                                {
+                                    <a href="@Url.Action("StationDetails", "Station", new { item.StationId })" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-info-circle me-2"></i>View Details
+                                    </a>
+                                    <a href="@Url.Action("QueueDensity", "Order", new { stationId = item.StationId })" class="btn btn-secondary btn-sm">
+                                        <i class="fas fa-clock me-2"></i>Queue Status
+                                    </a>
+                                }
+                                else if (!User.Identity.IsAuthenticated)
+                                {
+                                    <a href="@Url.Action("Login", "Account")" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Login to Order
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center py-5">
+                <i class="fas fa-info-circle me-2 fa-2x"></i>
+                <h4>No Stations Available</h4>
+                <p>There are currently no gas stations registered in the system.</p>
+            </div>
+        }
+    </div>
 </div>

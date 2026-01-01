@@ -1,2 +1,71 @@
-﻿body {
+﻿/* FUEL LEVEL BARS - STEP 1 */
+.fuel-indicator {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.fuel-label {
+    width: 80px;
+    font-size: 0.9rem;
+    color: #333;
+    font-weight: 500;
+}
+
+.fuel-meter-container {
+    flex: 1;
+    height: 12px;
+    background: #e9ecef;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 0 10px;
+    position: relative;
+}
+
+.fuel-meter-bar {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.5s ease;
+}
+
+.fuel-amount {
+    width: 70px;
+    text-align: right;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+/* Fuel type colors */
+.diesel-bar {
+    background: linear-gradient(90deg, #1a237e, #283593);
+}
+
+.petrol-bar {
+    background: linear-gradient(90deg, #d32f2f, #f44336);
+}
+
+/* Fuel level status colors */
+.fuel-low {
+    background: linear-gradient(90deg, #f44336, #ef5350) !important;
+}
+
+.fuel-medium {
+    background: linear-gradient(90deg, #ff9800, #ffb74d) !important;
+}
+
+.fuel-high {
+    background: linear-gradient(90deg, #4caf50, #66bb6a) !important;
+}
+
+/* Tooltip for percentage */
+.fuel-percentage {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }

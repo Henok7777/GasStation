@@ -3,79 +3,87 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - GasStation</title>
+    <title>@ViewData["Title"] - GasMap | Smart Fuel Management</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="~/css/Account.css" asp-append-version="true" />
-    @* <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" /> *@
-    @* <link rel="stylesheet" href="~/GasStation.styles.css" asp-append-version="true" /> *@
-    <link rel="stylesheet" href="~/css/custom.css" />
+    <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/custom.css" asp-append-version="true" />
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #f59e0b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --light-bg: #f8fafc;
+        }
+    </style>
 </head>
-<body>
+<body style="background-color: var(--light-bg);">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark text-light border-bottom box-shadow mb-3">
-            <div class="container-fluid d-flex bd-highlight mb-3 ">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <img src="/Logo-1.jpg" width="30" height="30" style="border-radius:50%" class="d-inline-block align-top mt-1" alt="">
-                    GasMap
+        <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background: linear-gradient(135deg, var(--primary-color), #1e3a8a);">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Station" asp-action="StationsList">
+                    <i class="fas fa-gas-pump me-2"></i>GasMap
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                 aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-light" asp-area="" asp-controller="Station" asp-action="StationsList">Home</a>
+                            <a class="nav-link text-light" asp-area="" asp-controller="Station" asp-action="StationsList"><i class="fas fa-home me-1"></i>Stations</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-area="" asp-controller="Product" asp-action="ProductList"><i class="fas fa-list me-1"></i>Products</a>
                         </li>
                     </ul>
-                    <div class="ml-auto">
+                    <div class="ms-auto">
                         @if (User.Identity.IsAuthenticated)
                         {
                             <ul class="navbar-nav flex-grow-1">
-                                <li class="nav-item" style="margin-right:3px">
-                                    <a class="nav-link" asp-area="" asp-controller="Product" asp-action="ProductList">Product</a>
-                                </li>
                                 @if (User.IsInRole("SuperAdmin"))
                                 {
-                                    <li class="nav-item" style="margin-right:3px">
-                                        <a class="nav-link" asp-area="" asp-controller="Station" asp-action="RegisterStation">Register Station</a>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-light" asp-area="" asp-controller="Station" asp-action="RegisterStation"><i class="fas fa-plus-circle me-1"></i>Add Station</a>
                                     </li>
-                                    <li class="nav-item" style="margin-right:3px">
-                                        <a class="nav-link" asp-area="" asp-controller="SuperAdmin" asp-action="RegisterManager">Register Manager</a>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-light" asp-area="" asp-controller="SuperAdmin" asp-action="RegisterManager"><i class="fas fa-user-tie me-1"></i>Add Manager</a>
                                     </li>
                                 }
                                 else if (User.IsInRole("Manager")) 
                                 {
-                                    <li class="nav-item" style="margin-right:3px">
-                                        <a class="nav-link" asp-area="" asp-controller="Manager" asp-action="RegisterPumper">Pumper</a>
+                                    <li class="nav-item">
+                                        <a class="nav-link text-light" asp-area="" asp-controller="Manager" asp-action="RegisterPumper"><i class="fas fa-user-plus me-1"></i>Add Pumper</a>
                                     </li>
                                 }
-
-                                <li class="nav-item" style="margin-right:3px">
-                                    <a class="nav-link" asp-area="" asp-controller="Account" asp-action="ChangePassword">Change Password</a>
-                                </li>
-                                <li class="nav-item">
-                                    <form asp-action="Logout" asp-controller="Account"  method="post" >
-                                        <input type="submit" value="Logout" class="btn btn-link text-light" style="text-decoration:none" />
-                                    </form>
-                                </li>
-                                <li class="nav-item m-2">
-                                    @User.Identity.Name
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-light" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-user-circle me-1"></i>@User.Identity.Name
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="userDropdown">
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form asp-action="Logout" asp-controller="Account" method="post">
+                                                <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                                            </form>
+                                        </li>
+                                    </ul>
                                 </li>
                             </ul>
                         }
                         else
                         {
                             <ul class="navbar-nav flex-grow-1">
-                                <li class="nav-item" style="margin-right:3px">
-                                    <a class="nav-link" asp-area="" asp-controller="Product" asp-action="ProductList">Product</a>
+                                <li class="nav-item">
+                                    <a class="nav-link text-light" asp-area="" asp-controller="Account" asp-action="Login"><i class="fas fa-sign-in-alt me-1"></i>Login</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Login</a>
-                                </li>
-                                <li class="nav-item" style="margin-right:3px">
-                                    <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
+                                    <a class="nav-link text-light" asp-area="" asp-controller="Account" asp-action="Register"><i class="fas fa-user-plus me-1"></i>Register</a>
                                 </li>
                             </ul>
                         }
@@ -84,13 +92,32 @@
             </div>
         </nav>
     </header>
-    <div>
+    <div class="py-5" style="background-color: var(--light-bg);">
             @RenderBody()
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="bg-dark text-light text-center py-4 mt-5">
         <div class="container">
-            &copy; 2025 - GasMap - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-gas-pump me-2"></i>GasMap</h5>
+                    <p class="text-muted small">Smart Fuel Management System</p>
+                </div>
+                <div class="col-md-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled small">
+                        <li><a href="#" class="text-decoration-none text-light">About</a></li>
+                        <li><a href="#" class="text-decoration-none text-light">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6>Support</h6>
+                    <p class="text-muted small">&copy; 2025 GasMap. All rights reserved.</p>
+                </div>
+            </div>
+            <hr class="bg-secondary">
+            <p class="text-muted small mb-0">Designed for efficient fuel station management</p>
+        </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
